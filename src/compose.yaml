@@ -1,0 +1,72 @@
+﻿name: techquest
+
+services:
+  servicea:
+    image: servicea
+    build:
+      context: .
+      dockerfile: ServiceA/Dockerfile
+    ports:
+      - "5000:8080" 
+    environment:
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__User=${RABBITMQ_USER}
+      - RabbitMq__Password=${RABBITMQ_PASSWORD}
+      - ServiceC__Url=http://servicec:8080
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - techquest-network
+
+  serviceb:
+    image: serviceb
+    build:
+      context: .
+      dockerfile: ServiceB/Dockerfile
+    environment:
+      - RabbitMq__Host=rabbitmq
+      - RabbitMq__User=${RABBITMQ_USER}
+      - RabbitMq__Password=${RABBITMQ_PASSWORD}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - techquest-network
+
+  servicec:
+    image: servicec
+    build:
+      context: .
+      dockerfile: ServiceC/Dockerfile
+    networks:
+      - techquest-network
+
+  rabbitmq:
+    container_name: techquest-rabbitmq
+    image: rabbitmq:3.13-management-alpine
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MGMT_PORT}:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - techquest-network
+
+volumes:
+  rabbitmq_data:
+    driver: local
+
+networks:
+  techquest-network:
+    driver: bridge
+    name: techquest-network
