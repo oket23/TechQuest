@@ -1,4 +1,5 @@
 ﻿using MassTransit;
+using Microsoft.OpenApi;
 using ServiceA.Consumers;
 using ServiceA.Interfaces;
 using ServiceA.Services;
@@ -13,7 +14,16 @@ public static class DependencyInjection
     public static IServiceCollection AddTechQuestApi(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddEndpointsApiExplorer();
-
+        services.AddSwaggerGen(c =>
+        {
+            c.SwaggerDoc("v1", new OpenApiInfo
+            {
+                Title = "TechQuest - Transaction API",
+                Version = "v1",
+                Description = "Distributed transaction orchestration via RabbitMQ and gRPC"
+            });
+        });
+        
         services.AddGrpcClient<TransactionService.TransactionServiceClient>(options =>
         {
             options.Address = new Uri(configuration["GrpcSettings:Url"]!);

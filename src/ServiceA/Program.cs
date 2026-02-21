@@ -20,6 +20,9 @@ public class Program
         
         app.UseServiceAEndpoints();
         
+        app.UseSwagger();
+        app.UseSwaggerUI();
+        
         app.Run();
     }
 }
