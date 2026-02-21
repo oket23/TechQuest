@@ -1,0 +1,19 @@
+﻿syntax = "proto3";
+
+option csharp_namespace = "Shared.Protos";
+package transaction;
+
+service TransactionService {
+  rpc CommitTransaction (TransactionRequest) returns (TransactionResponse);
+}
+
+message TransactionRequest {
+  string transaction_id = 1;
+  bool service_a_success = 2;
+  bool service_b_success = 3;
+}
+
+message TransactionResponse {
+  bool success = 1;
+  string message = 2;
+}

@@ -1,3 +1,6 @@
+using Serilog;
+using ServiceA.Endpoints;
+
 namespace ServiceA;
 
 public class Program
@@ -5,21 +8,18 @@ public class Program
     public static void Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
-
-        // Add services to the container.
-
-        builder.Services.AddControllers();
+        
+        builder.Host.UseSerilog((context, config) => 
+            config.MinimumLevel.Information()
+                .Enrich.FromLogContext()
+                .WriteTo.Console());
+        
+        builder.Services.AddTechQuestApi(builder.Configuration);
 
         var app = builder.Build();
-
-        // Configure the HTTP request pipeline.
-
-        app.UseHttpsRedirection();
-
-        app.UseAuthorization();
         
-        app.MapControllers();
-
+        app.UseServiceAEndpoints();
+        
         app.Run();
     }
 }
